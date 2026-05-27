@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification
+  namespace: restaurante-pilot
+spec:
+  ports:
+    - port: 8080
+      targetPort: 8080
+  selector:
+    app: notification
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification
+  namespace: restaurante-pilot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification
+  template:
+    metadata:
+      labels:
+        app: notification
+    spec:
+      containers:
+        - name: notification
+          image: restaurante-notification:local
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: restaurante-config
+            - secretRef:
+                name: restaurante-secrets
+          livenessProbe:
+            httpGet:
+              path: /error
+              port: 8080
+            initialDelaySeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /error
+              port: 8080
+            initialDelaySeconds: 15

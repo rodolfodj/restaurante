@@ -86,3 +86,10 @@ Troque o status para pronto e submeta uma mensagem para a kitchen-order-queue;
 Criar um consumer para a notification-queue e enviar um e-mail com base no payload recebido;
 
 A entrega deverá ser uma resposta em texto com todos os seus repositórios.
+
+---
+
+## Deploy e Execução
+
+- [Runbook Local (Docker Compose)](deploy/docker/README.md)
+- [Runbook Cloud (Kubernetes)](deploy/k8s/README.md)

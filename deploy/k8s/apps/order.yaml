@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: order
+  namespace: restaurante-pilot
+spec:
+  ports:
+    - port: 8082
+      targetPort: 8082
+  selector:
+    app: order
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order
+  namespace: restaurante-pilot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: order
+  template:
+    metadata:
+      labels:
+        app: order
+    spec:
+      containers:
+        - name: order
+          image: restaurante-order:local # Substituir pela imagem do registry no deploy real
+          ports:
+            - containerPort: 8082
+          envFrom:
+            - configMapRef:
+                name: restaurante-config
+            - secretRef:
+                name: restaurante-secrets
+          livenessProbe:
+            httpGet:
+              path: /order
+              port: 8082
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /order
+              port: 8082
+            initialDelaySeconds: 15
+            periodSeconds: 5
